@@ -21,7 +21,7 @@ Position is estimated from hold time: the up button is held about 26 s for full 
 | Part | Notes |
 |---|---|
 | ESP32 DevKit (30-pin) | on a half-size breadboard, no soldering |
-| 2x MG90S servos | metal gear; budget for spares, cheap units strip gears |
+| 2x MG90S servos | metal gear; one per button |
 | Crimp connector kit | see "Lessons learned" |
 | 3D-printed holder | printed in PLA+ on a Bambu A1 mini; about 4.5 h for the main part |
 
@@ -65,10 +65,10 @@ Edit the `substitutions` at the top of the YAML:
 
 ## Lessons learned
 
-- A servo that "buzzes but doesn't move" was usually a loose breadboard connection or a stripped gear.
+- A servo that "buzzes but doesn't move" was usually a loose breadboard connection.
 - Random reboots, and the bed once raising itself at night, were traced to a crimped connector where the + and - crimps nearly touched and intermittently shorted. Reseat and heat-shrink them.
 - At the end of a move, release only the arm that was pressing; re-powering both arms tapped the opposite button.
-- Printed arms that grip the servo shaft directly wear out in PETG; use a sturdier arm design.
+- Printed arms that grip the servo shaft directly can grind away (the PLA arms did, and the servo gears were fine); use a sturdier arm design.
 - The ESPHome web server runs unauthenticated on the LAN for convenience. Add authentication if that matters on your network.
 
 ## Not included yet
