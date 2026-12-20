@@ -35,6 +35,8 @@ Parts are listed for reference only; any equivalent ESP32 board and MG90S servos
 - Separate electronics box on the back of the holder; servo wires are routed internally so nothing shows
 - Print small fit-test pieces first; the design went through many fit iterations
 
+> New here? Start with [docs/BUILD.md](docs/BUILD.md). The electronics box, lid and servo arm STLs are not in the repo yet.
+
 ## Power and wiring
 
 - Servos share the ESP32 5 V rail and ground; a capacitor was not needed in this build.
@@ -82,4 +84,5 @@ Edit the `substitutions` at the top of the YAML:
 | `flash.bat` | Re-flash over Wi-Fi |
 | `diag.bat` | Quick servo/web-server diagnostic |
 | `stl/` | `holder.stl`, `remote_cover.stl`, `service_cover_head_up_side.stl`, `service_cover_head_down_side.stl` |
-| `docs/SETUP.md` | Step-by-step setup and troubleshooting |
+| `docs/BUILD.md` | Hardware build guide: parts, print, wiring, assembly, calibration |
+| `docs/SETUP.md` | Software setup (ESPHome, flashing) and troubleshooting |
