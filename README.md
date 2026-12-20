@@ -43,19 +43,14 @@ Parts are listed for reference only; any equivalent ESP32 board and MG90S servos
 - If the board resets or Wi-Fi drops when a servo moves, add a capacitor, then a separate 5 V supply with common GND.
 - Servos are detached (powered down) after every move so they do not buzz or press.
 
-## Setup
+## Quick start
 
-1. Install ESPHome (Python 3.12/3.13; 3.15 lacked compiled packages on Windows).
-2. Create `secrets.yaml` with `wifi_ssid` and `wifi_password` (never commit it; see `.gitignore`).
-3. Flash over USB the first time, then over Wi-Fi:
+1. Build the hardware: [docs/BUILD.md](docs/BUILD.md).
+2. Install Python 3.13, then from the repo folder run `powershell -ExecutionPolicy Bypass -File .\setup.ps1`. It installs ESPHome, asks for your 2.4 GHz Wi-Fi details (saved in `secrets.yaml`, never committed) and flashes the ESP32 over USB.
+3. Open `http://bed-pusher.local`, press the test buttons, then **Open** and **Close**, with the servo horns off the remote.
+4. Add the device in Home Assistant (Settings > Devices & services > ESPHome), then tune the press depth and hold times.
 
-```
-esphome run bed-pusher.yaml
-esphome run bed-pusher.yaml --device bed-pusher.local
-esphome logs bed-pusher.yaml
-```
-
-Home Assistant should discover the ESPHome device automatically. Test with the servo horns off the remote first.
+Full step-by-step instructions, including Home Assistant, Alexa and troubleshooting, are in [docs/SETUP.md](docs/SETUP.md).
 
 ## Tuning
 
