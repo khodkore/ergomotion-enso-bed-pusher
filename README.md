@@ -71,6 +71,13 @@ Edit the `substitutions` at the top of the YAML:
 - Printed arms that grip the servo shaft directly can grind away (the PLA arms did, and the servo gears were fine); use a sturdier arm design.
 - The ESPHome web server runs unauthenticated on the LAN for convenience. Add authentication if that matters on your network.
 
-## Not included yet
+## Files
 
-`bed-pusher.yaml` and the STL files live on the author's computer. Add them to this repo (without `secrets.yaml`).
+| Path | What it is |
+|---|---|
+| `bed-pusher.yaml` | ESPHome firmware (Wi-Fi comes from your own `secrets.yaml`, not committed) |
+| `setup.ps1` | Windows: installs ESPHome in a venv, creates `secrets.yaml`, flashes over USB |
+| `flash.bat` | Re-flash over Wi-Fi |
+| `diag.bat` | Quick servo/web-server diagnostic |
+| `stl/` | `holder.stl`, `remote_cover.stl`, `service_cover_head_up_side.stl`, `service_cover_head_down_side.stl` |
+| `docs/SETUP.md` | Step-by-step setup and troubleshooting |

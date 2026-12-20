@@ -1,0 +1,196 @@
+substitutions:
+  rest_up: "0.8"   # top arm parks lifted (+ = away from its button); 0.0 rests on the up button
+  press_up: "0.02"
+  rest_down: "0.0"
+  press_down: "-0.02"
+  # Measured hold time to travel the full range starting from 0 %
+  full_up_time: 26s
+  full_down_time: 21s
+
+esphome:
+  name: bed-pusher
+  on_boot:
+    priority: -100
+    then:
+      - script.execute: release_all
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+
+logger:
+
+web_server:
+  port: 80
+ota:
+  platform: esphome
+
+output:
+  - platform: ledc
+    pin: GPIO26
+    id: pwm_up
+    frequency: 50Hz
+  - platform: ledc
+    pin: GPIO27
+    id: pwm_down
+    frequency: 50Hz
+
+# No auto_detach_time here: a detached servo has no torque, so the button spring
+# would push the arm off after that time and cut a 20-26 s hold short.
+# The scripts below detach each servo explicitly after the arm has lifted.
+servo:
+  - id: servo_up
+    output: pwm_up
+    transition_length: 0s
+  - id: servo_down
+    output: pwm_down
+    transition_length: 0s
+
+globals:
+  # 1 = last move was up (top arm pressing), -1 = down (bottom arm pressing).
+  - id: last_dir
+    type: int
+    restore_value: no
+    initial_value: '0'
+
+script:
+  # The two arms are mirrored: the bottom (down) arm presses at positive levels and
+  # lifts at -1.0; the top (up) arm presses at negative levels and lifts at +1.0.
+  # Swing each hard away from its button, then settle at center and detach.
+  - id: release_all
+    mode: restart
+    then:
+      - servo.write: {id: servo_up, level: 1.0}
+      - servo.write: {id: servo_down, level: -1.0}
+      - delay: 1s
+      - servo.write: {id: servo_up, level: "${rest_up}"}
+      - servo.write: {id: servo_down, level: "${rest_down}"}
+      - delay: 500ms
+      - servo.detach: servo_up
+      - servo.detach: servo_down
+
+  # End of a move: lift ONLY the arm that was pressing, straight to its parking spot,
+  # and leave the idle arm alone (it is already parked and un-powered). The old
+  # release_all re-powered and swung both arms, which tapped the opposite button.
+  - id: release_up
+    mode: restart
+    then:
+      - servo.write: {id: servo_up, level: "${rest_up}"}
+      - delay: 700ms
+      - servo.detach: servo_up
+  - id: release_down
+    mode: restart
+    then:
+      - servo.write: {id: servo_down, level: "${rest_down}"}
+      - delay: 700ms
+      - servo.detach: servo_down
+
+cover:
+  # Position is dead-reckoned from the hold times, so 100 % = head fully up.
+  - platform: time_based
+    name: "Bed head"
+    id: bed_head
+    assumed_state: true
+    open_duration: ${full_up_time}
+    close_duration: ${full_down_time}
+    open_action:
+      - lambda: 'id(last_dir) = 1;'
+      # Park the other arm at center, then un-power it so it can't buzz for the whole hold.
+      - servo.write: {id: servo_down, level: "${rest_down}"}   # never both buttons at once
+      - delay: 400ms
+      - servo.detach: servo_down
+      - servo.write: {id: servo_up, level: !lambda 'return id(press_up_level).state;'}
+    close_action:
+      - lambda: 'id(last_dir) = -1;'
+      - servo.write: {id: servo_up, level: "${rest_up}"}
+      - delay: 400ms
+      - servo.detach: servo_up
+      - servo.write: {id: servo_down, level: !lambda 'return id(press_down_level).state;'}
+    stop_action:
+      - if:
+          condition:
+            lambda: 'return id(last_dir) == 1;'
+          then:
+            - script.execute: release_up
+          else:
+            - script.execute: release_down
+
+number:
+  # Live-tunable press depth (kept across reboots). Run Open/Close to try a value.
+  - platform: template
+    name: "Press up level"
+    id: press_up_level
+    optimistic: true
+    min_value: -1.0
+    max_value: 1.0
+    step: 0.05
+    initial_value: -0.7
+    restore_value: true
+    mode: box
+  - platform: template
+    name: "Press down level"
+    id: press_down_level
+    optimistic: true
+    min_value: -1.0
+    max_value: 1.0
+    step: 0.05
+    initial_value: 0.9
+    restore_value: true
+    mode: box
+
+button:
+  # Software reboot from the web page / Home Assistant (same as a quick EN press,
+  # but only works while the board is still online).
+  - platform: restart
+    name: "Restart board"
+
+  # Fix the cover's remembered position without moving the arms, e.g. after a
+  # reset (EN button / power loss) makes it forget where the bed really is.
+  - platform: template
+    name: "Mark bed up"
+    on_press:
+      - lambda: |-
+          id(bed_head).position = 1.0;
+          id(bed_head).current_operation = COVER_OPERATION_IDLE;
+          id(bed_head).publish_state();
+  - platform: template
+    name: "Mark bed down"
+    on_press:
+      - lambda: |-
+          id(bed_head).position = 0.0;
+          id(bed_head).current_operation = COVER_OPERATION_IDLE;
+          id(bed_head).publish_state();
+
+  - platform: template
+    name: "Stop bed"
+    on_press:
+      - cover.stop: bed_head
+      - script.execute: release_all
+
+  - platform: template
+    name: "Test up servo"
+    on_press:
+      - servo.write: {id: servo_up, level: 1.0}
+      - delay: 1s
+      - servo.write: {id: servo_up, level: -1.0}
+      - delay: 1s
+      - servo.write: {id: servo_up, level: 0.0}
+      - delay: 500ms
+      - servo.detach: servo_up
+  - platform: template
+    name: "Test down servo"
+    on_press:
+      - servo.write: {id: servo_down, level: 1.0}
+      - delay: 1s
+      - servo.write: {id: servo_down, level: -1.0}
+      - delay: 1s
+      - servo.write: {id: servo_down, level: 0.0}
+      - delay: 500ms
+      - servo.detach: servo_down

@@ -2,3 +2,5 @@ secrets.yaml
 .esphome/
 esphome-env/
 *.before-*
+diag-result.txt
+diag-log.txt
