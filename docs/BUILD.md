@@ -12,7 +12,7 @@ This design was made for one setup. Measure yours before printing.
 
 | Check | This build |
 |---|---|
-| Remote | Ergomotion Enso wired remote with two buttons (head up / head down). The pocket follows this remote's egg-shaped outline |
+| Remote | The [Ergomotion Rio 1.0 / Quest 1.0 / Enso 1.0 wired remote](https://shop.ergomotion.com/products/ergomotion-rio-1-0-wired-remote) (Ergomotion lists it for Rio 1.0, Quest 1.0, Baselogic Bronze and Enso 1.0 bases). The pocket follows its egg-shaped outline and the arms press its head up / head down buttons. If your remote looks different, the holder will not fit |
 | Mounting bar | hollow metal bar, 20 mm thick |
 | Bar holes | two 8.5 mm holes, 49 mm apart, about 10 mm from the bar's edge and 43 mm below the shelf, on the bar's outer face (the side away from the shelf) |
 | Fasteners | M4 bolts and nuts through the holes |

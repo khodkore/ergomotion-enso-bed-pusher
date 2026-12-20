@@ -1,6 +1,6 @@
 # Ergomotion Enso Bed Pusher
 
-A DIY, no-soldering way to put an Ergomotion Enso adjustable bed's wired remote (two buttons: head up / head down) on Home Assistant and Alexa, without opening or modifying the remote. An ESP32 drives two micro servos that physically press the remote's buttons, inside a 3D-printed holder that clamps to the headboard bars.
+A DIY, no-soldering way to put an Ergomotion Enso adjustable bed's wired remote (the Rio 1.0 / Quest 1.0 / Enso 1.0 wired remote, two buttons used: head up / head down) on Home Assistant and Alexa, without opening or modifying the remote. An ESP32 drives two micro servos that physically press the remote's buttons, inside a 3D-printed holder that clamps to the headboard bars.
 
 ## How it works
 
@@ -23,6 +23,7 @@ Position is estimated from hold time: the up button is held about 26 s for full 
 | ESP32 dev board, **30-pin** | [KeeYees ESP32S dev board (Amazon)](https://www.amazon.com/dp/B07QCP2451). That listing also sells a 38-pin version; this build uses the 30-pin one, on a half-size breadboard, no soldering |
 | 2x MG90S micro servos | [Miuzei MG90S 4-pack (Amazon)](https://www.amazon.com/dp/B0CP98TZJ2): metal gear, 20T horn spline, 22.6 x 12.2 x 32.7 mm body, 27.6 mm mounting-hole spacing, 4.8-6 V. One servo per button; the 4-pack leaves spares |
 | Crimp connector kit | see "Lessons learned" |
+| Wired remote (the one the holder is shaped for) | [Ergomotion Rio 1.0, Quest 1.0 and Enso 1.0 Wired Remote](https://shop.ergomotion.com/products/ergomotion-rio-1-0-wired-remote); per Ergomotion's page it fits Rio 1.0, Quest 1.0, Baselogic Bronze and Enso 1.0 bases. Check that yours looks exactly like the photo |
 | 3D-printed holder | printed in PLA+ on a Bambu A1 mini; about 4.5 h for the main part |
 
 Parts are listed for reference only; any equivalent ESP32 board and MG90S servos should work. Check the servo dimensions against the holder STLs if you substitute.
