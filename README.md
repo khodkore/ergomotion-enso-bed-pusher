@@ -1,6 +1,6 @@
-# Bed Pusher
+# Ergomotion Enso Bed Pusher
 
-A DIY, no-soldering way to put an adjustable bed's wired remote (two buttons: head up / head down) on Home Assistant and Alexa. An ESP32 drives two micro servos that physically press the remote's buttons, inside a 3D-printed holder that clamps to the headboard bars.
+A DIY, no-soldering way to put an Ergomotion Enso adjustable bed's wired remote (two buttons: head up / head down) on Home Assistant and Alexa, without opening the remote or voiding anything. An ESP32 drives two micro servos that physically press the remote's buttons, inside a 3D-printed holder that clamps to the headboard bars.
 
 ## How it works
 
