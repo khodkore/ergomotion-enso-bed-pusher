@@ -1,6 +1,6 @@
 # Ergomotion Enso Bed Pusher
 
-A DIY, no-soldering way to put an Ergomotion Enso adjustable bed's wired remote (two buttons: head up / head down) on Home Assistant and Alexa, without opening the remote or voiding anything. An ESP32 drives two micro servos that physically press the remote's buttons, inside a 3D-printed holder that clamps to the headboard bars.
+A DIY, no-soldering way to put an Ergomotion Enso adjustable bed's wired remote (two buttons: head up / head down) on Home Assistant and Alexa, without opening or modifying the remote. An ESP32 drives two micro servos that physically press the remote's buttons, inside a 3D-printed holder that clamps to the headboard bars.
 
 ## How it works
 
@@ -82,3 +82,22 @@ Edit the `substitutions` at the top of the YAML:
 | `docs/assembly-animation.html` | Interactive 3D assembly animation (simplified shapes). GitHub shows it as code: download the file and open it in a browser; it loads three.js from a CDN, so it needs internet |
 | `docs/BUILD.md` | Hardware build guide: parts, print, wiring, assembly, calibration |
 | `docs/SETUP.md` | Software setup (ESPHome, flashing) and troubleshooting |
+
+## License
+
+- Code, scripts, firmware config and documentation: [MIT](LICENSE)
+- 3D models in `stl/`: [CC BY 4.0](stl/LICENSE.md)
+
+## Disclaimer
+
+This is an unofficial hobby project. It is **not made, endorsed or supported by Ergomotion** or any bed maker. "Ergomotion" and "Enso" are used only to say which bed and remote it was built for, and belong to their owners.
+
+Everything here is provided **as is, with no warranty**. You build, install and use it at your own risk. It adds a motor-driven mechanism to a motorized bed and an unauthenticated network device to your home, so:
+
+- Test with the servo horns off the remote first, and never leave an arm pressing a button.
+- Keep the device off the public internet. The ESPHome web page and API have no password.
+- Make sure the bed can be stopped by its normal remote at any time, and keep people (especially children and anyone who could be trapped or pinched) and pets clear of the bed while it moves.
+- Check that the mount does not damage your furniture, and check bolts and mounts from time to time.
+- Mains-powered equipment, power supplies and your bed's own wiring are not covered here. Do not modify them.
+
+The authors are not liable for damage, injury or loss arising from building or using this project.
