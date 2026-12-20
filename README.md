@@ -20,10 +20,12 @@ Position is estimated from hold time: the up button is held about 26 s for full 
 
 | Part | Notes |
 |---|---|
-| ESP32 DevKit (30-pin) | on a half-size breadboard, no soldering |
-| 2x MG90S servos | metal gear; one per button |
+| ESP32 dev board, **30-pin** | [KeeYees ESP32S dev board (Amazon)](https://www.amazon.com/dp/B07QCP2451). That listing also sells a 38-pin version; this build uses the 30-pin one, on a half-size breadboard, no soldering |
+| 2x MG90S micro servos | [Miuzei MG90S 4-pack (Amazon)](https://www.amazon.com/dp/B0CP98TZJ2): metal gear, 20T horn spline, 22.6 x 12.2 x 32.7 mm body, 27.6 mm mounting-hole spacing, 4.8-6 V. One servo per button; the 4-pack leaves spares |
 | Crimp connector kit | see "Lessons learned" |
 | 3D-printed holder | printed in PLA+ on a Bambu A1 mini; about 4.5 h for the main part |
+
+Parts are listed for reference only; any equivalent ESP32 board and MG90S servos should work. Check the servo dimensions against the holder STLs if you substitute.
 
 ### Holder design (summary)
 
