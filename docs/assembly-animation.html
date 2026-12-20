@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bed pusher assembly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: maker's build log, plain and exact
+   IDEA: an exploded assembly sequence from a kit manual, on the real headboard bar
+   PICTURE: live 3D headboard bar where each printed part and screw goes on in order, then the arms press the remote
+   COLOUR and TYPE: warm workbench white, graphite ink, PLA+ greys, orange arms; Space Grotesk + Inter
+   LAYOUT: title, full-width 3D stage, controls and step chips, caption with head meter, parts list */
+:root{color-scheme:light dark;--bg:light-dark(#f5f4f0,#17181a);--ink:light-dark(#1b1c1f,#ecebe7);--mute:light-dark(#5d6067,#a3a5aa);--line:light-dark(#dcd9d1,#2e3034);--acc:#ff6a1a;--chip:light-dark(#ffffff,#222427)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font:500 clamp(30px,4.4vw,48px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0 0 8px;text-wrap:balance}
+.lede{color:var(--mute);margin:0;max-width:64ch}
+.fig{position:relative;height:clamp(380px,66vh,700px);border-radius:14px;overflow:hidden;background:light-dark(#e9e6df,#1f2124)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;padding:4px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-140%);transition:opacity .2s}
+.hint{position:absolute;right:12px;bottom:10px;font-size:13px;color:var(--mute)}
+.bar{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.btn{flex:none;height:44px;min-width:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;flex:1 1 300px}
+.chip{flex:none;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--chip);color:var(--mute);font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#1b0d03}
+.cap{margin-top:14px;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:6px 24px;align-items:baseline}
+.cap b{font:500 20px/1.2 "Space Grotesk",Inter,sans-serif}
+.cap p{margin:0;color:var(--mute);max-width:72ch}
+.meter{grid-column:2;display:none;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
+.meter.show{display:flex}
+.track{flex:0 1 260px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.fill{height:100%;width:0;background:var(--acc)}
+.meter span{white-space:nowrap;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+td:first-child{font-weight:500}
+h2{font:500 22px "Space Grotesk",Inter,sans-serif;margin:0 0 10px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.err{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
+@media(max-width:600px){.cap{grid-template-columns:1fr}.meter{grid-column:1}.hint{display:none}}
+</style></head><body>
+<div class="band">
+<h1>Bed pusher, assembled on the headboard</h1>
+<p class="lede">Every printed part, bolt and screw in the order it goes on: the holder on the headboard bar, servos and arms inside, the electronics box behind, then the remote and its cover. Drag to orbit, pinch or scroll to zoom.</p>
+</div>
+<div class="band" style="padding-top:0">
+<div class="fig" id="fig"><canvas id="cv"></canvas><div class="tag" id="tag"></div><div class="hint">Drag to look around</div></div>
+<div class="bar"><button class="btn" id="play">Pause</button><button class="btn" id="replay">Replay</button><button class="btn" id="xray" aria-pressed="false">See inside</button><div class="scroll" id="chips" aria-label="Assembly steps"></div></div>
+<div class="cap" aria-live="polite"><b id="ct"></b><p id="cp"></p><div class="meter" id="meter">Bed head<div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div></div>
+</div>
+<div class="band">
+<h2>Parts, in build order</h2>
+<table><thead><tr><th>Part</th><th>Where it goes</th></tr></thead><tbody id="parts"></tbody></table>
+<p class="note">Shapes are simplified from the v4.6 holder design (holder.stl, remote and service covers, electronics_box.stl and electronics_lid.stl) and the v3 horn-mount arms. Sizes and positions are close, not exact.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const STEPS=[
+ {n:'Headboard bar',a:0,b:1.5,at:[4,0,-1],t:'The holder bolts to the hollow 20 mm metal bar, using the bar’s two existing 8.5 mm holes. The holes are 49 mm apart, 10 mm from the bar’s right edge, and the top one is 43 mm below the shelf.'},
+ {n:'Holder',a:1.5,b:2.7,at:[0,11.4,2],t:'The printed holder (PLA+) sits flat against the bar. The bar covers only its right 20 mm. Left and right bays take the servos, and the egg-shaped pocket in the middle takes the remote.'},
+ {n:'M4 bolts',a:2.7,b:4.2,at:[5,9.2,-2.4],t:'Two M4 bolts go through the holder and the bar. Nuts tighten on the inside of the bar, where you can still reach them later.'},
+ {n:'Servos',a:4.2,b:5.6,at:[-3.9,7.9,2],t:'Each MG90S drops into its bay with the shaft at the back. The up servo sits high on the left, and the down servo sits low on the right, in front of the bar.'},
+ {n:'Horns and arms',a:5.6,b:7,at:[-1.8,8.1,1.2],t:'The stock single-arm horns press onto the shafts, and the printed arms slide over them. Their pads reach in behind the remote, to its two buttons.'},
+ {n:'Service covers',a:7,b:8.4,at:[-3.65,11.3,3.7],t:'The U-shaped service cover comes in two halves, one per servo side, held by 2 mm screws. A plug on each half presses the servo against the back wall so it can’t slide.'},
+ {n:'Electronics box',a:8.4,b:9.6,at:[-1.15,10.9,-1.5],t:'The box goes on the back of the holder, left of the bar, and ends 3 mm short of it so the nuts stay reachable. Four M3×6 self-tapping screws hold it on. Longer screws would poke into the servo bays.'},
+ {n:'Breadboard + ESP32',a:9.6,b:10.6,at:[-1.15,9.8,-2],t:'The 84 × 56 mm breadboard lies flat in the box. The ESP32 sits at its top end, with the USB port lined up with the notch.'},
+ {n:'Hidden wiring',a:10.6,b:12.2,at:[.5,2.6,-.4],t:'The left servo’s wires go straight back through the holder wall. The right servo is in front of the bar, so its wires run across behind the remote first. None of the wiring shows from the front.'},
+ {n:'Lid and USB',a:12.2,b:13.6,at:[-1.15,12.2,-2.4],t:'The lid goes on with four more M3×6 screws. The USB cable leaves through the notch in the top wall and runs up under the shelf. It’s the only cable you see.'},
+ {n:'Remote',a:13.6,b:14.8,at:[0,10.6,3.4],t:'The remote slides into its pocket with the buttons facing in toward the arms and its back facing out. Its cord drops out the bottom.'},
+ {n:'Remote cover',a:14.8,b:16,at:[0,11.6,3.8],t:'The remote cover slides down the dovetail rails. A pad inside stops the remote shifting backward when the arms press. To take the remote out, slide the cover up.'},
+ {n:'Running',a:16,b:24,at:[0,9,3.9],t:''}];
+const PARTS=[['Holder (holder.stl, PLA+)','Bolted flat to the headboard bar'],['2 × M4 bolts and nuts','Through the bar’s existing 8.5 mm holes'],['2 × MG90S servos','Left bay presses up, right bay presses down'],['2 × stock horns + 2 × printed arms (v3)','On the servo shafts; pads behind the buttons'],['Service cover, 2 halves + 2 mm screws','Close the servo bays; plugs hold the servos'],['Electronics box + 4 × M3×6 screws','Back of the holder, left of the bar'],['84 × 56 breadboard + ESP32','Inside the box, USB end up'],['Servo wires','Through the back wall into the box'],['Lid + 4 × M3×6 screws','Closes the box; USB notch in the top wall'],['5 V USB supply (2.1 A)','Powers the ESP32 and servos'],['Wired bed remote','In the pocket, buttons facing in'],['Remote cover','Slides on the dovetail, pad against the remote']];
+document.getElementById('parts').innerHTML=PARTS.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td></tr>`).join('');
+const chips=document.getElementById('chips');
+chips.innerHTML=STEPS.map((s,i)=>`<button class="chip" id="c${i}" data-i="${i}">${s.n}</button>`).join('');
+const $=id=>document.getElementById(id);
+const ct=$('ct'),cp=$('cp'),tag=$('tag'),fig=$('fig'),cv=$('cv'),playB=$('play'),xrB=$('xray'),meter=$('meter'),fill=$('fill'),pct=$('pct');
+let t=0,playing=true,user=false,cur=-1,lastCap='',xr=false;
+const setCap=(a,b)=>{if(a+b===lastCap)return;lastCap=a+b;ct.textContent=a;cp.textContent=b};
+let ok=true;try{if(!window.THREE)throw 0;new THREE.WebGLRenderer({canvas:document.createElement('canvas')})}catch(e){ok=false;fig.insertAdjacentHTML('beforeend','<div class="err">The 3D view could not start in this browser. The steps and captions below still describe the build.</div>')}
+if(ok){
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.1,300);
+const OC=new THREE.OrbitControls(C,cv);OC.enableDamping=true;OC.addEventListener('start',()=>{user=true});
+S.add(new THREE.HemisphereLight(0xf3f6ff,0x3a3028,.85));
+const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(10,20,16);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20});S.add(sun);
+const back=new THREE.DirectionalLight(0xffffff,.35);back.position.set(-10,8,-16);S.add(back);
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o||{}));
+const mBar=M(0x1c1d20,{metalness:.5,roughness:.45}),mShelf=M(0xa9835c,{roughness:.8}),mHold=M(0x41454c),mBox=M(0x4a4f57),mCov=M(0x5b616a,{transparent:true}),mRem=M(0x2a2c31,{transparent:true}),mBtn=M(0xa7b0ba,{transparent:true}),mSteel=M(0xc4c9cf,{metalness:.85,roughness:.3}),mServo=M(0x26458f),mHorn=M(0xf6f6f2),mArm=M(0xff6a1a,{roughness:.45}),mBB=M(0xf1eee6),mPcb=M(0x1f2b3a),mBlack=M(0x222326);
+const add=(m,p)=>{m.castShadow=m.receiveShadow=true;(p||S).add(m);return m};
+const box=(w,h,d,m,x,y,z,p)=>{const b=add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m),p);b.position.set(x,y,z);return b};
+const cyl=(r,h,m,x,y,z,p,ax,seg)=>{const c=add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg||28),m),p);if(ax==='z')c.rotation.x=Math.PI/2;if(ax==='x')c.rotation.z=Math.PI/2;c.position.set(x,y,z);return c};
+const grp=(x,y,z,p)=>{const g=new THREE.Group();g.position.set(x||0,y||0,z||0);(p||S).add(g);return g};
+const anims=[];const anim=(o,a,b,off,spin)=>{anims.push({o,a,b,base:o.position.clone(),off:new THREE.Vector3(...off),spin:spin||0});o.visible=false};
+box(2,33.5,2,mBar,4,-3.25,-1);box(2,33.5,2,mBar,-16,-3.25,-1);box(28,.7,14,mShelf,-6,13.85,-6.2);
+const H=grp();box(10,11,.4,mHold,0,5.5,.2,H);box(.3,11,3,mHold,-4.85,5.5,1.9,H);box(.3,11,3,mHold,4.85,5.5,1.9,H);box(10,.3,3,mHold,0,.15,1.9,H);box(10,.3,3,mHold,0,10.85,1.9,H);box(.3,10.4,1.6,mHold,-2.45,5.5,2.6,H);box(.3,10.4,1.6,mHold,2.45,5.5,2.6,H);box(2.1,.3,2.4,mHold,-3.65,4.8,1.85,H);box(2.1,.3,2.4,mHold,3.65,1.8,1.85,H);box(4.6,.3,1.6,mHold,0,.45,2.6,H);
+[-2.25,2.25].forEach(x=>box(.2,10.4,.15,mHold,x,5.5,3.48,H));
+anim(H,1.5,2.7,[0,0,9]);
+[9.2,4.3].forEach((y,i)=>{const b=grp(4,y,0);cyl(.36,.3,mSteel,0,0,.55,b,'z',6);cyl(.2,2.7,mSteel,0,0,-.95,b,'z');anim(b,2.7+i*.3,3.5+i*.3,[0,0,5]);const n=grp(4,y,0);cyl(.42,.32,mSteel,0,0,-2.18,n,'z',6);anim(n,3.4+i*.3,4.2,[0,0,-2.5],8)});
+const ARM_REST=-.07,ARM_PRESS=.025;
+function servo(x,yb,a,b){const g=grp(x,yb,0);box(1.22,2.25,2.3,mServo,0,1.125,1.85,g);box(1.22,.22,3.2,mServo,0,1.6,1.85,g);cyl(.55,.2,mServo,0,2.35,1.15,g);cyl(.2,.3,mSteel,0,2.55,1.15,g);anim(g,a,b,[0,0,7]);return yb+2.6}
+const yL=servo(-3.9,4.95,4.2,5),yR=servo(3.9,1.95,4.8,5.6);
+function hornArm(x,y,dir,a){const h=grp(x,y-.05,1.15);cyl(.34,.3,mHorn,0,0,0,h);box(1.95,.14,.46,mHorn,dir*.97,0,0,h);anim(h,a,a+.5,[0,2.5,0]);const r=grp(x,y+.17,1.15);cyl(.55,.4,mArm,0,0,0,r);box(3.9,.4,.5,mArm,dir*1.95,0,0,r);box(.55,.45,.5,mArm,dir*3.75,0,.3,r);anim(r,a+.6,a+1.3,[0,3.5,0]);return[h,r]}
+const[hL,aL]=hornArm(-3.9,yL,1,5.6),[hR,aR]=hornArm(3.9,yR,-1,5.9);
+function cover(x,px,py,a,b){const g=grp();box(2.3,10.4,.3,mCov,x,5.5,3.55,g);box(1.2,1.6,.4,mCov,px,py,3.2,g);anim(g,a,b,[0,0,5]);const s=grp();[[x-.8,10.3],[x+.8,10.3],[x-.8,.7],[x+.8,.7]].forEach(p=>{cyl(.14,.12,mSteel,p[0],p[1],3.76,s,'z');cyl(.07,.9,mSteel,p[0],p[1],3.3,s,'z')});anim(s,b-.1,b+.5,[0,0,2.5])}
+cover(-3.65,-3.9,6,7,7.6);cover(3.65,3.9,3,7.4,8);
+const EB=grp();box(7.7,9.4,.2,mBox,-1.15,5.7,-.1,EB);box(.25,9.4,2.6,mBox,-4.875,5.7,-1.5,EB);box(.25,9.4,2.6,mBox,2.575,5.7,-1.5,EB);box(7.7,.25,2.6,mBox,-1.15,1.125,-1.5,EB);box(3.25,.25,2.6,mBox,-3.375,10.275,-1.5,EB);box(3.25,.25,2.6,mBox,1.075,10.275,-1.5,EB);anim(EB,8.4,9.2,[0,0,-7]);
+const ES=grp();[[-4.4,1.6],[2.1,1.6],[-4.4,9.8],[2.1,9.8]].forEach(p=>{cyl(.18,.1,mSteel,p[0],p[1],-.27,ES,'z');cyl(.08,.6,mSteel,p[0],p[1],.05,ES,'z')});anim(ES,9.1,9.6,[0,0,-3]);
+const BB=grp();box(5.6,8.4,.9,mBB,-1.15,5.7,-.65,BB);box(.08,8.2,.02,M(0xd94040),-3.7,5.7,-1.11,BB);box(.08,8.2,.02,M(0x3b6fd9),1.4,5.7,-1.11,BB);
+box(2.8,5.2,.15,mPcb,-1.15,6.9,-1.55,BB);box(.25,4.8,.45,mBlack,-2.3,6.9,-1.3,BB);box(.25,4.8,.45,mBlack,0,6.9,-1.3,BB);box(1.6,1.8,.28,mSteel,-1.15,8.3,-1.76,BB);box(.8,.6,.3,mSteel,-1.15,9.35,-1.75,BB);box(.22,.22,.14,mBlack,-1.85,9.1,-1.68,BB);box(.22,.22,.14,mBlack,-.45,9.1,-1.68,BB);anim(BB,9.6,10.6,[0,0,-6]);
+const LD=grp();box(7.7,9.4,.2,mBox,-1.15,5.7,-2.9,LD);anim(LD,12.2,12.9,[0,0,-5]);
+const LS=grp();[[-4.4,1.6],[2.1,1.6],[-4.4,9.8],[2.1,9.8]].forEach(p=>cyl(.18,.12,mSteel,p[0],p[1],-3.06,LS,'z'));anim(LS,12.8,13.3,[0,0,-2.5]);
+const RM=grp(0,5.5,2.6);const body=add(new THREE.Mesh(new THREE.CylinderGeometry(1,1,1.6,48),mRem),RM);body.rotation.x=Math.PI/2;body.scale.set(2.15,1,4.4);
+const bU=cyl(.45,.25,mBtn,0,2,-.9,RM,'z'),bD=cyl(.45,.25,mBtn,0,-1,-.9,RM,'z');const BZ=-.9;anim(RM,13.6,14.8,[0,0,8]);
+const RC=grp();box(4.4,10.4,.3,mCov,0,5.5,3.55,RC);box(1.6,1.6,.16,mCov,0,5.5,3.33,RC);anim(RC,14.8,16,[0,11,0]);
+const tubes=[];const tube=(pts,col,r,a,b)=>{const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),90,r,8,false);const m=add(new THREE.Mesh(g,M(col,{roughness:.5})));tubes.push({m,a,b,n:g.index.count});m.visible=false};
+const WC=[0x6b3d1f,0xd93a2b,0xf29a1b];
+WC.forEach((c,i)=>{const o=(i-1)*.12;tube([[-3.9+o,5.0,.9],[-3.9+o,5.0,.35],[-3.9+o,5.0,-.3],[-3.3,5.2+o,-.9],[-2.3,5.3+i*.3,-1.2]],c,.05,10.6+i*.12,11.4+i*.12);tube([[3.9+o,2.0,.9],[3.2,1.3+o*.4,.6],[1.6,1.1+o*.4,.6],[.6+o,1.5,.5],[.6+o,1.9,-.3],[.3,3.2,-.9],[0,4.9+i*.3,-1.2]],c,.05,11.2+i*.12,12+i*.12)});
+tube([[-1.15,9.65,-1.75],[-1.15,10.6,-1.75],[-1.2,11.8,-2.6],[-3,13.2,-6],[-9,13.2,-11]],0x303236,.11,12.9,13.6);
+tube([[0,1.1,2.6],[0,-.5,2.6],[.3,-6,3],[1.5,-15,2.4]],0x303236,.09,14.2,14.8);
+const KF=[[0,[16,7,24],[-2,3,-2]],[1.5,[11,9,19],[0,5.5,0]],[2.7,[11,9,15],[1,5.5,0]],[3.4,[13,9,-9],[3,6,-1]],[4.4,[7,10,15],[0,5.5,1.5]],[5.6,[3,13,11],[0,6,1.5]],[7,[8,10,16],[0,5.5,2]],[8.6,[-12,9,-14],[-1,5.5,-1.5]],[10.6,[-9,8,-12],[-1,5.5,-1.2]],[11.6,[-6,6,-8],[0,4.5,-.8]],[12.4,[-12,10,-14],[-1,6.5,-1.5]],[13.8,[10,7,19],[0,5,2]],[15,[6,11,17],[0,6,2]],[16.5,[7,8,15],[0,5.5,2]],[18,[8,8,14],[0,5.5,2]]];
+const V=a=>new THREE.Vector3(...a),ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,cl=x=>Math.max(0,Math.min(1,x));
+const camAt=tt=>{tt=Math.min(tt,KF[KF.length-1][0]);let i=0;while(i<KF.length-2&&tt>KF[i+1][0])i++;const k0=KF[i],k1=KF[i+1],u=ez(cl((tt-k0[0])/(k1[0]-k0[0])));return[V(k0[1]).lerp(V(k1[1]),u),V(k0[2]).lerp(V(k1[2]),u)]};
+const ramp=(u,a,b,c,d)=>u<a||u>d?0:u<b?ez((u-a)/(b-a)):u<=c?1:1-ez((u-c)/(d-c));
+const LOOP=8,RUN=16,END=24;let op=1;
+function frame(dt){
+ for(const p of anims){const u=cl((t-p.a)/(p.b-p.a));p.o.visible=u>0;const e=1-Math.pow(1-u,3);p.o.position.copy(p.base).addScaledVector(p.off,1-e);if(p.spin)p.o.rotation.z=(1-e)*p.spin}
+ for(const w of tubes){const u=cl((t-w.a)/(w.b-w.a));w.m.visible=u>0;w.m.geometry.setDrawRange(0,Math.floor(u*w.n/6)*6)}
+ let pl=0,pr=0,hp=0;if(t>=RUN){const u=(t-RUN)%LOOP;pl=ramp(u,0,.5,3.5,4);pr=ramp(u,4.5,5,7.5,8);hp=u<.5?0:u<3.5?(u-.5)/3:u<5?1:u<7.5?1-(u-5)/2.5:0}
+ const aLn=ARM_REST+(ARM_PRESS-ARM_REST)*pl,aRn=ARM_REST+(ARM_PRESS-ARM_REST)*pr;aL.rotation.y=-aLn;hL.rotation.y=-aLn;aR.rotation.y=aRn;hR.rotation.y=aRn;
+ bU.position.z=BZ+.12*cl((pl-.7)/.3);bD.position.z=BZ+.12*cl((pr-.7)/.3);
+ const want=(xr||t>=RUN+.3)?.28:1;op+=(want-op)*Math.min(1,dt*6);for(const m of[mCov,mRem,mBtn]){m.opacity=op;m.depthWrite=op>.95}
+ let si=STEPS.findIndex(s=>t<s.b);if(si<0)si=STEPS.length-1;
+ if(si!==cur){if(cur>=0)$('c'+cur).classList.remove('on');cur=si;const c=$('c'+si);c.classList.add('on');if(playing)c.parentNode.scrollTo({left:c.offsetLeft-c.parentNode.offsetLeft-40,behavior:'smooth'})}
+ const st=STEPS[si],run=si===STEPS.length-1;meter.classList.toggle('show',run);
+ if(run){setCap('Running',pl>.4?'The left arm holds the up button, so the head rises. Alexa, the web page and Home Assistant all trigger this through the Bed head cover.':pr>.4?'The right arm holds the down button, so the head lowers. “Reset bed” holds this for the full 21 seconds.':'Both arms are parked clear of the buttons, and the covers are shown see-through. Between presses the idle servo is detached, so it stays quiet.');tag.textContent=pl>.4?'Up pressed':pr>.4?'Down pressed':'Idle';fill.style.width=Math.round(hp*100)+'%';pct.textContent=Math.round(hp*100)+'%'}
+ else{setCap(st.n,st.t);tag.textContent=st.n}
+ if(!user){const[p,q]=camAt(t);C.position.copy(p);OC.target.copy(q)}
+ OC.update();
+ const v=V(st.at).project(C),W=cv.clientWidth,Hh=cv.clientHeight;tag.style.opacity=v.z<1&&Math.abs(v.x)<.95&&Math.abs(v.y)<.95?1:0;tag.style.left=((v.x+1)/2*W)+'px';tag.style.top=((1-v.y)/2*Hh)+'px';
+ R.render(S,C)}
+const ro=new ResizeObserver(()=>{const w=fig.clientWidth,h=fig.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()});ro.observe(fig);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){t=RUN+.4;playing=false;playB.textContent='Play'}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(playing){t+=dt;if(t>=END)t=RUN+((t-RUN)%LOOP)}frame(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+const go=v=>{t=v;user=false;playing=true;playB.textContent='Pause'};
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)go(STEPS[+b.dataset.i].a+.001)});
+$('replay').addEventListener('click',()=>go(0));
+playB.addEventListener('click',()=>{playing=!playing;playB.textContent=playing?'Pause':'Play'});
+xrB.addEventListener('click',()=>{xr=!xr;xrB.setAttribute('aria-pressed',xr)});
+}
+}
+</script>
+</body></html>

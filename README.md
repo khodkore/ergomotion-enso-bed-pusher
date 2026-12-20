@@ -84,5 +84,6 @@ Edit the `substitutions` at the top of the YAML:
 | `flash.bat` | Re-flash over Wi-Fi |
 | `diag.bat` | Quick servo/web-server diagnostic |
 | `stl/` | `holder.stl`, `remote_cover.stl`, `service_cover_head_up_side.stl`, `service_cover_head_down_side.stl` |
+| `docs/assembly-animation.html` | Interactive 3D assembly animation (simplified shapes). GitHub shows it as code: download the file and open it in a browser; it loads three.js from a CDN, so it needs internet |
 | `docs/BUILD.md` | Hardware build guide: parts, print, wiring, assembly, calibration |
 | `docs/SETUP.md` | Software setup (ESPHome, flashing) and troubleshooting |

@@ -4,6 +4,8 @@ Hardware build from parts to a working bed remote. Software setup (ESPHome, flas
 
 > **Status:** the holder, remote cover and the two service covers are in `stl/`. The electronics box, its lid and the printed servo arms are **not in this repo yet**. Steps that use them are marked.
 
+See [assembly-animation.html](assembly-animation.html) for a 3D walkthrough of the assembly order (download it and open in a browser). Its shapes are simplified, so trust the STLs and measurements over the animation.
+
 ## 1. Before you start: check your bed
 
 This design was made for one setup. Measure yours before printing.
