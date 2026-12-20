@@ -1,0 +1,76 @@
+# Bed Pusher
+
+A DIY, no-soldering way to put an adjustable bed's wired remote (two buttons: head up / head down) on Home Assistant and Alexa. An ESP32 drives two micro servos that physically press the remote's buttons, inside a 3D-printed holder that clamps to the headboard bars.
+
+## How it works
+
+- **Controller:** ESP32 DevKit (30-pin) running ESPHome
+- **Actuators:** 2x MG90S metal-gear micro servos, one per button
+- **Integration:** ESPHome -> Home Assistant -> Alexa (via the free Matter Hub add-on)
+- **Home Assistant entities:**
+  - `Bed head` cover: Open = head up, Close = head down, with a time-based 0-100% position estimate
+  - `Stop bed` button, which releases both arms immediately
+  - Tunable `Press up level` / `Press down level` numbers, so arm angles can be adjusted live without reflashing
+  - `Mark bed up` / `Mark bed down` buttons to resync the position estimate after a reset
+  - `Restart board` button
+
+Position is estimated from hold time: the up button is held about 26 s for full travel, the down button about 20-21 s. Measure your own bed and set `full_up_time` / `full_down_time`.
+
+## Hardware
+
+| Part | Notes |
+|---|---|
+| ESP32 DevKit (30-pin) | on a half-size breadboard, no soldering |
+| 2x MG90S servos | metal gear; budget for spares, cheap units strip gears |
+| Crimp connector kit | see "Lessons learned" |
+| 3D-printed holder | printed in PLA+ on a Bambu A1 mini; about 4.5 h for the main part |
+
+### Holder design (summary)
+
+- Bolts flush to a headboard bar through two existing 8.5 mm holes (M4 bolts)
+- Remote slides into a pocket shaped like its real outline; a sliding dovetail cover keeps it in, with a small back-support pad
+- Removable servo service covers, one per servo side, with a plug that pins each servo body
+- Separate electronics box on the back of the holder; servo wires are routed internally so nothing shows
+- Print small fit-test pieces first; the design went through many fit iterations
+
+## Power and wiring
+
+- Servos share the ESP32 5 V rail and ground; a capacitor was not needed in this build.
+- If the board resets or Wi-Fi drops when a servo moves, add a capacitor, then a separate 5 V supply with common GND.
+- Servos are detached (powered down) after every move so they do not buzz or press.
+
+## Setup
+
+1. Install ESPHome (Python 3.12/3.13; 3.15 lacked compiled packages on Windows).
+2. Create `secrets.yaml` with `wifi_ssid` and `wifi_password` (never commit it; see `.gitignore`).
+3. Flash over USB the first time, then over Wi-Fi:
+
+```
+esphome run bed-pusher.yaml
+esphome run bed-pusher.yaml --device bed-pusher.local
+esphome logs bed-pusher.yaml
+```
+
+Home Assistant should discover the ESPHome device automatically. Test with the servo horns off the remote first.
+
+## Tuning
+
+Edit the `substitutions` at the top of the YAML:
+
+| Setting | Meaning |
+|---|---|
+| `press_up`, `press_down` | how far each arm travels to press its button |
+| `rest_up`, `rest_down` | parked arm position (set the top rest slightly off the button to avoid an end-of-run bump) |
+| `full_up_time`, `full_down_time` | measured hold time for full travel |
+
+## Lessons learned
+
+- A servo that "buzzes but doesn't move" was usually a loose breadboard connection or a stripped gear.
+- Random reboots, and the bed once raising itself at night, were traced to a crimped connector where the + and - crimps nearly touched and intermittently shorted. Reseat and heat-shrink them.
+- At the end of a move, release only the arm that was pressing; re-powering both arms tapped the opposite button.
+- Printed arms that grip the servo shaft directly wear out in PETG; use a sturdier arm design.
+- The ESPHome web server runs unauthenticated on the LAN for convenience. Add authentication if that matters on your network.
+
+## Not included yet
+
+`bed-pusher.yaml` and the STL files live on the author's computer. Add them to this repo (without `secrets.yaml`).
